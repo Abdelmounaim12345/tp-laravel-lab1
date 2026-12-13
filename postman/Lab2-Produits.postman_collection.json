@@ -1,0 +1,104 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-0000-4000-8000-lab2produits",
+    "name": "Lab 2 - API Produits (Laravel)",
+    "description": "Collection des six opérations de la ressource Produit testées dans le Lab 2.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000" },
+    { "key": "produitId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "01 - Bonjour",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/api/bonjour", "host": ["{{baseUrl}}"], "path": ["api", "bonjour"] }
+      }
+    },
+    {
+      "name": "02 - Liste des produits",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/api/produits", "host": ["{{baseUrl}}"], "path": ["api", "produits"] }
+      }
+    },
+    {
+      "name": "03 - Produit par id",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "{{baseUrl}}/api/produits/{{produitId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "produits", "{{produitId}}"]
+        }
+      }
+    },
+    {
+      "name": "04 - Créer un produit",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nom\": \"Imprimante\",\n  \"prix\": 1500,\n  \"quantite\": 8\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/produits", "host": ["{{baseUrl}}"], "path": ["api", "produits"] }
+      }
+    },
+    {
+      "name": "05 - Remplacer (PUT)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nom\": \"Imprimante laser\",\n  \"prix\": 1700,\n  \"quantite\": 12\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/produits/{{produitId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "produits", "{{produitId}}"]
+        }
+      }
+    },
+    {
+      "name": "06 - Modifier (PATCH)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"quantite\": 0\n}" },
+        "url": {
+          "raw": "{{baseUrl}}/api/produits/{{produitId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "produits", "{{produitId}}"]
+        }
+      }
+    },
+    {
+      "name": "07 - Supprimer (DELETE)",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "{{baseUrl}}/api/produits/{{produitId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "produits", "{{produitId}}"]
+        }
+      }
+    }
+  ]
+}

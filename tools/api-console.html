@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Console de test API — tp-laravel</title>
+<style>
+  :root{--bg:#f6f7f9;--panel:#fff;--line:#e3e6ea;--txt:#1f2328;--muted:#6b7280;--green:#1a7f37;--red:#cf222e;--orange:#9a6700;--blue:#0969da}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--txt);font-size:14px}
+  header{background:#fff;border-bottom:1px solid var(--line);padding:14px 22px;display:flex;align-items:center;gap:12px}
+  header h1{font-size:15px;margin:0;font-weight:600}
+  header .tag{font-size:11px;background:#eef3ff;color:var(--blue);border:1px solid #cfe0ff;border-radius:999px;padding:2px 8px}
+  main{padding:18px 22px;max-width:1100px}
+  .bar{display:flex;gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+  select,#url{font-family:inherit;font-size:14px;border:0;outline:0;padding:11px 12px}
+  select{font-weight:700;color:var(--blue);background:#f6f8fa;border-right:1px solid var(--line)}
+  #url{flex:1}
+  #send{background:#0b57d0;color:#fff;border:0;padding:0 22px;font-weight:600;cursor:pointer;font-size:14px}
+  #send:hover{background:#0a4cb5}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-top:14px}
+  .card h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0;padding:12px 16px;border-bottom:1px solid var(--line);font-weight:600}
+  .card .body{padding:14px 16px}
+  pre{margin:0;font-family:Consolas,"Cascadia Mono",monospace;font-size:13px;white-space:pre-wrap;word-break:break-word}
+  .tabs{display:flex;gap:16px;padding:0 16px;border-bottom:1px solid var(--line);font-size:13px}
+  .tab{padding:10px 2px;color:var(--muted);cursor:default}
+  .tab.on{color:var(--txt);font-weight:600;border-bottom:2px solid var(--blue)}
+  .status{display:flex;gap:14px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);font-size:13px}
+  .badge{font-weight:700;padding:3px 10px;border-radius:6px;font-size:13px}
+  .s2{background:#dafbe1;color:var(--green)} .s4{background:#fff1e5;color:var(--orange)} .s5{background:#ffebe9;color:var(--red)}
+  .kv{color:var(--muted)}
+  .kv b{color:var(--txt);font-weight:600}
+  .empty{color:var(--muted);font-style:italic}
+</style>
+</head>
+<body>
+<header>
+  <span class="tag">tp-laravel</span>
+  <h1>Console de test API</h1>
+</header>
+<main>
+  <div class="bar">
+    <select id="method">
+      <option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option>
+    </select>
+    <input id="url" value="http://127.0.0.1:8000/api/produits">
+    <button id="send">Send</button>
+  </div>
+
+  <div class="card">
+    <div class="tabs"><span class="tab">Params</span><span class="tab">Headers</span><span class="tab on">Body</span></div>
+    <div class="body"><pre id="reqBody" class="empty">Aucun corps de requête</pre></div>
+  </div>
+
+  <div class="card">
+    <h2>Response</h2>
+    <div class="status">
+      <span id="badge" class="badge">—</span>
+      <span class="kv">Temps : <b id="time">—</b></span>
+      <span class="kv">Taille : <b id="size">—</b></span>
+      <span class="kv">Content-Type : <b id="ctype">—</b></span>
+    </div>
+    <div class="body"><pre id="resp" class="empty">Envoyez une requête pour afficher la réponse.</pre></div>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+
+async function send(method, url, body) {
+  $('method').value = method;
+  $('url').value = url;
+  const hasBody = body && body.trim() !== '';
+  $('reqBody').textContent = hasBody ? JSON.stringify(JSON.parse(body), null, 2) : 'Aucun corps de requête';
+  $('reqBody').classList.toggle('empty', !hasBody);
+  $('resp').textContent = 'Envoi en cours…';
+  $('resp').classList.remove('empty');
+
+  const headers = { 'Accept': 'application/json' };
+  if (hasBody) headers['Content-Type'] = 'application/json';
+
+  const t0 = performance.now();
+  const res = await fetch(url, { method, headers, body: hasBody ? body : undefined });
+  const dt = Math.round(performance.now() - t0);
+  const text = await res.text();
+
+  $('badge').textContent = `${res.status} ${res.statusText}`;
+  $('badge').className = 'badge s' + String(res.status)[0];
+  $('time').textContent = dt + ' ms';
+  $('size').textContent = new TextEncoder().encode(text).length + ' B';
+  $('ctype').textContent = res.headers.get('content-type') || '—';
+
+  let out = text;
+  try { out = JSON.stringify(JSON.parse(text), null, 2); } catch (e) {}
+  $('resp').textContent = out === '' ? '(corps de réponse vide)' : out;
+}
+
+$('send').onclick = () => send($('method').value, $('url').value, $('reqBody').textContent === 'Aucun corps de requête' ? '' : $('reqBody').textContent);
+
+// Automatisation des captures : ?m=POST&u=...&b=...
+const p = new URLSearchParams(location.search);
+if (p.get('u')) send(p.get('m') || 'GET', p.get('u'), p.get('b') || '');
+</script>
+</body>
+</html>
